@@ -2,7 +2,7 @@ name: Scrape Roblox via OCR
 
 on:
   schedule:
-    - cron: '*/10 * * * *' # Har 10 minute me chalega
+    - cron: '*/10 * * * *'
   workflow_dispatch: 
 
 jobs:
@@ -16,11 +16,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm' # 👈 YEH LINE SABSE IMPORTANT HAI
-          # Yeh automatically package-lock.json ko cache kar lega
+          cache: 'npm' # 👈 YEH LINE SABSE ZAROORI HAI (Yeh cache use karega)
 
       - name: Install Dependencies
-        run: npm ci # 👈 npm install ki jagah npm ci use karein (faster and clean)
+        run: npm ci # 👈 npm install ki jagah npm ci (Fast hota hai)
 
       - name: Run Scraper
         env:
