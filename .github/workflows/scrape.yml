@@ -2,7 +2,7 @@ name: Scrape Roblox via OCR
 
 on:
   schedule:
-    - cron: '*/30 * * * *' # Har 30 minute me chalega
+    - cron: '*/10 * * * *' # Har 10 minute me chalega
   workflow_dispatch: 
 
 jobs:
@@ -10,24 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4 # v3 se v4 kiya (Warning hatane ke liye)
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4 # v3 se v4 kiya
+        uses: actions/setup-node@v4
         with:
-          node-version: '20' # 18 ki jagah 20 kiya (Aajkal standard hai)
-
-      # CACHE STEP: Har baar npm install hone se bachane ke liye
-      - name: Cache Node Modules
-        uses: actions/cache@v3
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-node-
+          node-version: '20'
+          cache: 'npm' # 👈 YEH LINE SABSE IMPORTANT HAI
+          # Yeh automatically package-lock.json ko cache kar lega
 
       - name: Install Dependencies
-        run: npm install
+        run: npm ci # 👈 npm install ki jagah npm ci use karein (faster and clean)
 
       - name: Run Scraper
         env:
