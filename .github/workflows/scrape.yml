@@ -1,0 +1,26 @@
+name: Scrape Roblox via OCR
+
+on:
+  schedule:
+    - cron: '*/30 * * * *' # Har 30 minute me chalega
+  workflow_dispatch: 
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Run Scraper
+        env:
+          FIREBASE_URL: ${{ secrets.FIREBASE_URL }}
+        run: node index.js
