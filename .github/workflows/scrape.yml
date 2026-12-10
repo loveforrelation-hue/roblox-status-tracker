@@ -10,12 +10,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4 # v3 se v4 kiya (Warning hatane ke liye)
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4 # v3 se v4 kiya
         with:
-          node-version: '18'
+          node-version: '20' # 18 ki jagah 20 kiya (Aajkal standard hai)
+
+      # CACHE STEP: Har baar npm install hone se bachane ke liye
+      - name: Cache Node Modules
+        uses: actions/cache@v3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
 
       - name: Install Dependencies
         run: npm install
