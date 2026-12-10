@@ -19,7 +19,7 @@ jobs:
           cache: 'npm' # 👈 YEH LINE SABSE ZAROORI HAI (Yeh cache use karega)
 
       - name: Install Dependencies
-        run: npm ci # 👈 npm install ki jagah npm ci (Fast hota hai)
+        run: npm install # 👈 npm install ki jagah npm ci (Fast hota hai)
 
       - name: Run Scraper
         env:
