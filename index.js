@@ -1,11 +1,9 @@
 const puppeteer = require('puppeteer');
 const axios = require('axios');
-const Tesseract = require('tesseract.js');
-const fs = require('fs');
 
 const FIREBASE_URL = process.env.FIREBASE_URL;
 
-async function scrapeRobloxWithOCR() {
+async function scrapeRobloxText() {
   console.log("1. Headless browser start kar raha hu...");
   
   const browser = await puppeteer.launch({
@@ -16,35 +14,34 @@ async function scrapeRobloxWithOCR() {
   const page = await browser.newPage();
   
   try {
-    await page.setViewport({ width: 1280, height: 2000 });
     console.log("2. Website open kar raha hu...");
-    
     await page.goto('https://status.roblox.com/pages/59db90dbcdeb2f04dadcf16d', { 
       waitUntil: 'networkidle2', 
       timeout: 60000 
     });
 
-    console.log("3. Data render hone ka wait kar raha hu...");
-    await new Promise(r => setTimeout(r, 5000));
+    console.log("3. Text ko load hone ka wait kar raha hu...");
+    // Thoda wait taaki JavaScript load hokar text render kar de
+    await new Promise(r => setTimeout(r, 4000)); 
 
-    console.log("4. Screenshot le raha hu...");
-    const screenshotPath = 'roblox_status.png';
-    await page.screenshot({ path: screenshotPath, fullPage: true });
+    console.log("4. Page se saara text nikaal raha hu (innerText)...");
+    
+    // YEH HAI ASLI JAADU: document.body.innerText se screen ka saaf text milta hai, 
+    // HTML tags (<div>, <script> etc.) nahi aate.
+    const pageText = await page.evaluate(() => {
+        // Status page ka main content dhoondhne ke liye (optional, par achha hai)
+        const mainContent = document.querySelector('main') || document.body;
+        return mainContent.innerText;
+    });
 
     await browser.close();
 
-    console.log("5. OCR (Image to Text) chalu ho raha hai...");
-    const { data: { text } } = await Tesseract.recognize(
-      screenshotPath,
-      'eng',
-      { logger: m => console.log(m.status, Math.round(m.progress * 100) + '%') }
-    );
+    console.log("5. Text mil gaya! Firebase me save kar raha hu...");
 
-    console.log("6. Text mil gaya, Firebase me save kar raha hu...");
-
+    // Firebase mein data bhej rahe hain
     await axios.put(`${FIREBASE_URL}/roblox_status.json`, {
       lastUpdated: Date.now(),
-      rawText: text
+      rawText: pageText
     });
     
     console.log("✅ Data successfully Firebase me save ho gaya!");
@@ -56,4 +53,4 @@ async function scrapeRobloxWithOCR() {
   }
 }
 
-scrapeRobloxWithOCR();
+scrapeRobloxText();
