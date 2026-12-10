@@ -1,4 +1,4 @@
-const puppeteer = require('puppeteer');
+const puppeteer = require('puppeteer-core'); // Yahan change kiya
 const axios = require('axios');
 
 const FIREBASE_URL = process.env.FIREBASE_URL;
@@ -8,6 +8,7 @@ async function scrapeRobloxText() {
   
   const browser = await puppeteer.launch({
     headless: "new",
+    executablePath: '/usr/bin/google-chrome-stable', // Yahan change kiya
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
   });
   
@@ -21,15 +22,11 @@ async function scrapeRobloxText() {
     });
 
     console.log("3. Text ko load hone ka wait kar raha hu...");
-    // Thoda wait taaki JavaScript load hokar text render kar de
     await new Promise(r => setTimeout(r, 4000)); 
 
     console.log("4. Page se saara text nikaal raha hu (innerText)...");
     
-    // YEH HAI ASLI JAADU: document.body.innerText se screen ka saaf text milta hai, 
-    // HTML tags (<div>, <script> etc.) nahi aate.
     const pageText = await page.evaluate(() => {
-        // Status page ka main content dhoondhne ke liye (optional, par achha hai)
         const mainContent = document.querySelector('main') || document.body;
         return mainContent.innerText;
     });
@@ -38,7 +35,6 @@ async function scrapeRobloxText() {
 
     console.log("5. Text mil gaya! Firebase me save kar raha hu...");
 
-    // Firebase mein data bhej rahe hain
     await axios.put(`${FIREBASE_URL}/roblox_status.json`, {
       lastUpdated: Date.now(),
       rawText: pageText
